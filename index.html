@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Ofertas VIP</title><script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#090d16] text-white min-h-screen font-sans pb-12">
+  <div class="max-w-md mx-auto px-4 pt-6">
+    <div class="text-center mb-5">
+      <span class="inline-block bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full mb-2">● OFERTAS ATIVAS</span>
+      <h1 class="text-2xl font-extrabold">Achadinhos & Ofertas</h1>
+      <p class="text-gray-400 text-xs mt-1">Digite o numero citado no video para liberar o link</p>
+    </div>
+    <a id="btn-vip" href="#" target="_blank" class="block w-full bg-emerald-500 text-black font-extrabold text-center py-3.5 rounded-xl mb-6">📲 ENTRAR NO GRUPO VIP</a>
+    <input type="text" id="busca" placeholder="🔍 Buscar codigo (ex: 01) ou nome..." class="w-full bg-gray-900 border border-gray-700 rounded-xl py-3.5 px-4 text-sm mb-6">
+    <div id="lista" class="space-y-5"></div>
+  </div>
+  <script>
+    let todas = [];
+    async function iniciar() {
+      try {
+        const r = await fetch('produtos.json?v=' + Date.now());
+        const d = await r.json();
+        const bv = document.getElementById('btn-vip');
+        if (d.grupo_vip && d.grupo_vip !== '#') bv.href = d.grupo_vip; else bv.style.display = 'none';
+        todas = d.ofertas || []; renderizar(todas);
+      } catch (e) { document.getElementById('lista').innerHTML = '<p class="text-center text-gray-500 text-sm">Aguardando primeira oferta...</p>'; }
+    }
+    function renderizar(l) {
+      document.getElementById('lista').innerHTML = l.map(i => `
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+          <div class="flex gap-3.5 items-center mb-3">
+            <img src="${i.imagem}" class="w-20 h-20 rounded-xl object-cover bg-gray-800">
+            <div>
+              <span class="bg-emerald-500 text-black font-black text-xs px-2 py-0.5 rounded">#${i.codigo}</span>
+              <span class="text-[11px] font-bold text-amber-400 ml-1">${i.gatilho}</span>
+              <h2 class="font-bold text-sm mt-1">${i.titulo}</h2>
+              <div class="mt-1"><span class="text-xs text-gray-500 line-through mr-2">${i.de||''}</span><span class="text-base font-extrabold text-emerald-400">${i.por}</span></div>
+            </div>
+          </div>
+          <div class="grid gap-2">
+            ${i.shopee ? `<a href="${i.shopee}" target="_blank" class="bg-[#ee4d2d] text-white font-bold text-xs py-2.5 rounded-lg text-center">🟠 COMPRAR NA SHOPEE</a>` : ''}
+            ${i.ml ? `<a href="${i.ml}" target="_blank" class="bg-[#ffe600] text-gray-900 font-extrabold text-xs py-2.5 rounded-lg text-center">🟡 COMPRAR NO MERCADO LIVRE</a>` : ''}
+          </div>
+        </div>`).join('');
+    }
+    document.getElementById('busca').addEventListener('input', e => {
+      const t = e.target.value.toLowerCase().replace('#', '');
+      renderizar(todas.filter(o => o.codigo.includes(t) || o.titulo.toLowerCase().includes(t)));
+    });
+    iniciar();
+  </script>
+</body>
+</html>
