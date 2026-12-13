@@ -1,15 +1,17 @@
 {
-  "grupo_vip": "",
+  "grupo_vip": "#",
   "ofertas": [
     {
       "codigo": "01",
       "titulo": "Creatina",
       "gatilho": "OFERTA",
-      "de": "",
+      "de": "R$ 49,90",
       "por": "R$ 37,92",
-      "imagem": "https://placehold.co",
+      "imagem": "https://http2.mlstatic.com/D_NQ_NP_2X_734286-MLA115263082370_082026-F.webp",
       "shopee": "",
-      "ml": "https://meli.la"
+      "ml": "https://meli.la/2zkYY7S",
+      "amazon": "",
+      "magalu": ""
     }
   ]
 }
