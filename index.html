@@ -1,54 +1,797 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ofertas VIP</title><script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achadinhos VIP — Ofertas Shopee, ML, Amazon &amp; Magalu</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-border: #222d40;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --accent-border: rgba(34, 197, 94, 0.45);
+      --on-accent: #052e16;
+      --shopee: #ee4d2d;
+      --shopee-hover: #d73d1e;
+      --ml: #eab308;
+      --ml-text: #111827;
+      --ml-hover: #ca8a04;
+      --amazon: #f97316;
+      --amazon-hover: #ea580c;
+      --magalu: #2563eb;
+      --magalu-hover: #1d4ed8;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 90px;
+    }
+
+    .coupon-banner {
+      display: none;
+      background: linear-gradient(90deg, var(--accent-soft), rgba(19, 26, 38, 0.95), var(--accent-soft));
+      border-bottom: 1px solid var(--accent-border);
+      padding: 10px 16px;
+      text-align: center;
+    }
+
+    .coupon-banner.show {
+      display: block;
+    }
+
+    .coupon-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .coupon-code {
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .coupon-copy-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--accent-border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .coupon-copy-btn:hover {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    header {
+      background: linear-gradient(180deg, #121b2b 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--card-border);
+      padding: 28px 16px 22px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      flex: 1 1 280px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    .reset-btn {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .reset-btn.show {
+      display: inline-block;
+    }
+
+    .reset-btn:hover {
+      color: #fca5a5;
+      border-color: #ef4444;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #374866;
+    }
+
+    .img-wrap {
+      position: relative;
+      background: #0e131d;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(11, 15, 23, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-code {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-off {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.8em;
+    }
+
+    .prices {
+      margin-top: auto;
+    }
+
+    .price-old {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      min-height: 1.15em;
+    }
+
+    .price-now {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .click-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .click-count {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-shopee {
+      background: var(--shopee);
+      color: #fff;
+    }
+
+    .btn-shopee:hover {
+      background: var(--shopee-hover);
+    }
+
+    .btn-ml {
+      background: var(--ml);
+      color: var(--ml-text);
+    }
+
+    .btn-ml:hover {
+      background: var(--ml-hover);
+    }
+
+    .btn-amazon {
+      background: var(--amazon);
+      color: #fff;
+    }
+
+    .btn-amazon:hover {
+      background: var(--amazon-hover);
+    }
+
+    .btn-magalu {
+      background: var(--magalu);
+      color: #fff;
+    }
+
+    .btn-magalu:hover {
+      background: var(--magalu-hover);
+    }
+
+    .btn-copy {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      font-size: 0.8rem;
+      padding: 7px 10px;
+    }
+
+    .btn-copy:hover {
+      color: var(--text);
+      border-color: #4b5563;
+    }
+
+    .empty,
+    .status-msg {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .vip-fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 800;
+      text-decoration: none;
+      padding: 13px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      font-size: 0.9rem;
+      z-index: 50;
+      display: none;
+    }
+
+    .vip-fab:hover {
+      filter: brightness(0.92);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
-<body class="bg-[#090d16] text-white min-h-screen font-sans pb-12">
-  <div class="max-w-md mx-auto px-4 pt-6">
-    <div class="text-center mb-5">
-      <span class="inline-block bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full mb-2">● OFERTAS ATIVAS</span>
-      <h1 class="text-2xl font-extrabold">Achadinhos & Ofertas</h1>
-      <p class="text-gray-400 text-xs mt-1">Digite o numero citado no video para liberar o link</p>
+<body>
+  <div id="couponBanner" class="coupon-banner" role="region" aria-label="Cupom de desconto">
+    <div class="coupon-inner">
+      <span id="couponText">Cupom ativo hoje:</span>
+      <span id="couponCode" class="coupon-code">ACHADO10</span>
+      <button id="couponCopyBtn" class="coupon-copy-btn" type="button">Copiar Cupom</button>
     </div>
-    <a id="btn-vip" href="#" target="_blank" class="block w-full bg-emerald-500 text-black font-extrabold text-center py-3.5 rounded-xl mb-6">📲 ENTRAR NO GRUPO VIP</a>
-    <input type="text" id="busca" placeholder="🔍 Buscar codigo (ex: 01) ou nome..." class="w-full bg-gray-900 border border-gray-700 rounded-xl py-3.5 px-4 text-sm mb-6">
-    <div id="lista" class="space-y-5"></div>
   </div>
+
+  <header>
+    <h1 id="brandTitle">Achadinhos VIP</h1>
+    <p id="brandSubtitle">Links verificados da Shopee, Mercado Livre, Amazon e Magalu — atualizados em tempo real</p>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Buscar por nome ou código (ex: 01, fone, air fryer)..." />
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" data-modo="todas">Todas</button>
+        <button class="filter-btn" data-modo="shopee">Shopee</button>
+        <button class="filter-btn" data-modo="ml">Mercado Livre</button>
+        <button class="filter-btn" data-modo="amazon">Amazon</button>
+        <button class="filter-btn" data-modo="magalu">Magalu</button>
+        <button class="filter-btn" data-modo="populares">Mais clicados</button>
+        <button id="resetClicksBtn" class="reset-btn" type="button">Zerar cliques</button>
+      </div>
+    </div>
+
+    <div id="grid" class="grid">
+      <div class="status-msg">Carregando ofertas...</div>
+    </div>
+  </main>
+
+  <a id="vipBtn" class="vip-fab" target="_blank" rel="noopener noreferrer">Entrar no Grupo VIP</a>
+  <div id="toast" class="toast">Copiado!</div>
+
   <script>
-    let todas = [];
-    async function iniciar() {
+    const BRAND_CONFIG = {
+      nomeMarca: "Achadinhos VIP",
+      subtitulo: "Links verificados da Shopee, Mercado Livre, Amazon e Magalu — atualizados em tempo real",
+      corPrincipal: "#22c55e",
+      cupomBanner: {
+        ativo: true,
+        texto: "Cupom especial da semana:",
+        codigo: "VIP10",
+      },
+    };
+
+    const STORAGE_KEY = "achadinhos_cliques_v1";
+
+    const grid = document.getElementById("grid");
+    const searchInput = document.getElementById("searchInput");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const resetClicksBtn = document.getElementById("resetClicksBtn");
+    const vipBtn = document.getElementById("vipBtn");
+    const toast = document.getElementById("toast");
+
+    let ofertas = [];
+    let modoAtivo = "todas";
+
+    function limparUrl(raw) {
+      if (!raw) return "";
+      const limpo = String(raw).trim();
+      const match = limpo.match(
+        /((?:https?:\/\/|www\.|meli\.la\/|s\.shopee\.com\.br\/|amzn\.to\/|a\.co\/|magazineluiza\.com\.br\/|magazinevoce\.com\.br\/)[^\s]+)/i
+      );
+      if (match) {
+        const url = match[1].replace(/[.,;)]+$/, "");
+        return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      }
+      return limpo;
+    }
+
+    function lerCliques() {
       try {
-        const r = await fetch('produtos.json?v=' + Date.now());
-        const d = await r.json();
-        const bv = document.getElementById('btn-vip');
-        if (d.grupo_vip && d.grupo_vip !== '#') bv.href = d.grupo_vip; else bv.style.display = 'none';
-        todas = d.ofertas || []; renderizar(todas);
-      } catch (e) { document.getElementById('lista').innerHTML = '<p class="text-center text-gray-500 text-sm">Aguardando primeira oferta...</p>'; }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
     }
-    function renderizar(l) {
-      document.getElementById('lista').innerHTML = l.map(i => `
-        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
-          <div class="flex gap-3.5 items-center mb-3">
-            <img src="${i.imagem}" class="w-20 h-20 rounded-xl object-cover bg-gray-800">
-            <div>
-              <span class="bg-emerald-500 text-black font-black text-xs px-2 py-0.5 rounded">#${i.codigo}</span>
-              <span class="text-[11px] font-bold text-amber-400 ml-1">${i.gatilho}</span>
-              <h2 class="font-bold text-sm mt-1">${i.titulo}</h2>
-              <div class="mt-1"><span class="text-xs text-gray-500 line-through mr-2">${i.de||''}</span><span class="text-base font-extrabold text-emerald-400">${i.por}</span></div>
-            </div>
-          </div>
-          <div class="grid gap-2">
-            ${i.shopee ? `<a href="${i.shopee}" target="_blank" class="bg-[#ee4d2d] text-white font-bold text-xs py-2.5 rounded-lg text-center">🟠 COMPRAR NA SHOPEE</a>` : ''}
-            ${i.ml ? `<a href="${i.ml}" target="_blank" class="bg-[#ffe600] text-gray-900 font-extrabold text-xs py-2.5 rounded-lg text-center">🟡 COMPRAR NO MERCADO LIVRE</a>` : ''}
-          </div>
-        </div>`).join('');
+
+    function salvarCliques(mapa) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapa));
+      } catch {
+        // Ignora falhas de armazenamento privado/cheio
+      }
     }
-    document.getElementById('busca').addEventListener('input', e => {
-      const t = e.target.value.toLowerCase().replace('#', '');
-      renderizar(todas.filter(o => o.codigo.includes(t) || o.titulo.toLowerCase().includes(t)));
+
+    function chaveOferta(item) {
+      return String(item.codigo || item.titulo || "").trim();
+    }
+
+    function obterCliques(item, mapaCliques = lerCliques()) {
+      const chave = chaveOferta(item);
+      return Number(mapaCliques[chave] || 0);
+    }
+
+    function registrarClique(chave) {
+      if (!chave) return 0;
+      const mapa = lerCliques();
+      const novoTotal = Number(mapa[chave] || 0) + 1;
+      mapa[chave] = novoTotal;
+      salvarCliques(mapa);
+      return novoTotal;
+    }
+
+    function hexToRgb(hex) {
+      const limpo = (hex || "").replace("#", "").trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(limpo)) return { r: 34, g: 197, b: 94 };
+      return {
+        r: parseInt(limpo.slice(0, 2), 16),
+        g: parseInt(limpo.slice(2, 4), 16),
+        b: parseInt(limpo.slice(4, 6), 16),
+      };
+    }
+
+    function corTextoContraste({ r, g, b }) {
+      const luminancia = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminancia > 0.58 ? "#090d16" : "#ffffff";
+    }
+
+    function aplicarMarcaECupom() {
+      document.title = `${BRAND_CONFIG.nomeMarca} — Ofertas Shopee, ML, Amazon & Magalu`;
+      document.getElementById("brandTitle").textContent = BRAND_CONFIG.nomeMarca;
+      document.getElementById("brandSubtitle").textContent = BRAND_CONFIG.subtitulo;
+
+      const rgb = hexToRgb(BRAND_CONFIG.corPrincipal);
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty("--accent", BRAND_CONFIG.corPrincipal);
+      rootStyle.setProperty("--accent-soft", `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)`);
+      rootStyle.setProperty("--accent-border", `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.48)`);
+      rootStyle.setProperty("--on-accent", corTextoContraste(rgb));
+
+      const banner = document.getElementById("couponBanner");
+      const cupomCfg = BRAND_CONFIG.cupomBanner || {};
+      if (cupomCfg.ativo && cupomCfg.codigo) {
+        document.getElementById("couponText").textContent = cupomCfg.texto || "Cupom ativo:";
+        document.getElementById("couponCode").textContent = cupomCfg.codigo;
+        banner.classList.add("show");
+
+        document.getElementById("couponCopyBtn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(cupomCfg.codigo);
+            mostrarToast(`Cupom ${cupomCfg.codigo} copiado!`);
+          } catch {
+            mostrarToast("Não foi possível copiar o cupom.");
+          }
+        });
+      }
+    }
+
+    function parseValor(str) {
+      if (!str) return null;
+      const limpo = String(str).replace(/[^\d,\.]/g, "").replace(",", ".");
+      const num = parseFloat(limpo);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function calcularDesconto(deStr, porStr) {
+      const de = parseValor(deStr);
+      const por = parseValor(porStr);
+      if (de && por && de > por) {
+        const pct = Math.round(((de - por) / de) * 100);
+        return pct >= 5 ? pct : null;
+      }
+      return null;
+    }
+
+    function mostrarToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(txt) {
+      const div = document.createElement("div");
+      div.textContent = txt || "";
+      return div.innerHTML;
+    }
+
+    function render() {
+      const termo = searchInput.value.trim().toLowerCase().replace(/^#/, "");
+      const mapaCliques = lerCliques();
+
+      resetClicksBtn.classList.toggle("show", modoAtivo === "populares");
+
+      let filtradas = ofertas.filter((item) => {
+        const shp = limparUrl(item.shopee);
+        const ml = limparUrl(item.ml);
+        const amz = limparUrl(item.amazon);
+        const mgl = limparUrl(item.magalu);
+
+        if (modoAtivo === "shopee" && !shp) return false;
+        if (modoAtivo === "ml" && !ml) return false;
+        if (modoAtivo === "amazon" && !amz) return false;
+        if (modoAtivo === "magalu" && !mgl) return false;
+
+        if (!termo) return true;
+        const titulo = String(item.titulo || "").toLowerCase();
+        const codigo = String(item.codigo || "").toLowerCase();
+        return titulo.includes(termo) || codigo.includes(termo);
+      });
+
+      if (modoAtivo === "populares") {
+        filtradas = [...filtradas].sort((a, b) => obterCliques(b, mapaCliques) - obterCliques(a, mapaCliques));
+      }
+
+      if (!filtradas.length) {
+        grid.innerHTML = `<div class="empty">Nenhuma oferta encontrada para esse filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtradas
+        .map((item) => {
+          const chave = chaveOferta(item);
+          const cod = escapeHtml(item.codigo || "--");
+          const tit = escapeHtml(item.titulo || "Produto sem título");
+          const gat = escapeHtml(item.gatilho || "OFERTA");
+          const de = escapeHtml(item.de || "");
+          const por = escapeHtml(item.por || "");
+          const img = escapeHtml(limparUrl(item.imagem) || "https://placehold.co/600x600?text=Oferta");
+          const shp = limparUrl(item.shopee);
+          const ml = limparUrl(item.ml);
+          const amz = limparUrl(item.amazon);
+          const mgl = limparUrl(item.magalu);
+          const linkPrincipal = shp || ml || amz || mgl;
+          const pct = calcularDesconto(item.de, item.por);
+          const cliques = obterCliques(item, mapaCliques);
+
+          return `
+            <article class="card">
+              <div class="img-wrap">
+                <img src="${img}" alt="${tit}" loading="lazy" onerror="this.src='https://placehold.co/600x600?text=Sem+Foto'" />
+                <span class="badge-tag">${gat}</span>
+                <span class="badge-code">#${cod}</span>
+                ${pct ? `<span class="badge-off">-${pct}% OFF</span>` : ""}
+              </div>
+              <div class="card-body">
+                <h2 class="title">${tit}</h2>
+                <div class="click-meta">
+                  <span>Cliques neste dispositivo:</span>
+                  <span class="click-count" data-chave-badge="${escapeHtml(chave)}">${cliques}</span>
+                </div>
+                <div class="prices">
+                  <div class="price-old">${de ? `De: ${de}` : ""}</div>
+                  <div class="price-now">${por || "Consulte"}</div>
+                </div>
+                <div class="actions">
+                  ${
+                    shp
+                      ? `<a class="btn btn-shopee track-link" href="${escapeHtml(shp)}" data-chave="${escapeHtml(chave)}" target="_blank" rel="noopener noreferrer">Comprar na Shopee</a>`
+                      : ""
+                  }
+                  ${
+                    ml
+                      ? `<a class="btn btn-ml track-link" href="${escapeHtml(ml)}" data-chave="${escapeHtml(chave)}" target="_blank" rel="noopener noreferrer">Comprar no Mercado Livre</a>`
+                      : ""
+                  }
+                  ${
+                    amz
+                      ? `<a class="btn btn-amazon track-link" href="${escapeHtml(amz)}" data-chave="${escapeHtml(chave)}" target="_blank" rel="noopener noreferrer">Comprar na Amazon</a>`
+                      : ""
+                  }
+                  ${
+                    mgl
+                      ? `<a class="btn btn-magalu track-link" href="${escapeHtml(mgl)}" data-chave="${escapeHtml(chave)}" target="_blank" rel="noopener noreferrer">Comprar no Magalu</a>`
+                      : ""
+                  }
+                  ${
+                    linkPrincipal
+                      ? `<button class="btn btn-copy" type="button" data-link="${escapeHtml(linkPrincipal)}" data-chave="${escapeHtml(chave)}">Copiar Link da Oferta</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      function atualizarBadgeVisual(chave, total) {
+        document.querySelectorAll(`[data-chave-badge="${CSS.escape(chave)}"]`).forEach((el) => {
+          el.textContent = String(total);
+        });
+      }
+
+      document.querySelectorAll(".track-link").forEach((linkEl) => {
+        linkEl.addEventListener("click", () => {
+          const chave = linkEl.getAttribute("data-chave");
+          const total = registrarClique(chave);
+          atualizarBadgeVisual(chave, total);
+        });
+      });
+
+      document.querySelectorAll(".btn-copy").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const url = btn.getAttribute("data-link");
+          const chave = btn.getAttribute("data-chave");
+          const total = registrarClique(chave);
+          atualizarBadgeVisual(chave, total);
+          try {
+            await navigator.clipboard.writeText(url);
+            mostrarToast("Link copiado!");
+          } catch {
+            mostrarToast("Não foi possível copiar automaticamente.");
+          }
+        });
+      });
+    }
+
+    async function carregarProdutos() {
+      try {
+        const res = await fetch(`./produtos.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        ofertas = Array.isArray(data.ofertas) ? data.ofertas : [];
+
+        const vipUrl = limparUrl(data.grupo_vip);
+        if (vipUrl && vipUrl !== "#") {
+          vipBtn.href = vipUrl;
+          vipBtn.style.display = "inline-flex";
+        }
+
+        render();
+      } catch (err) {
+        grid.innerHTML = `<div class="status-msg">Erro ao carregar produtos.json (${escapeHtml(err.message)}).</div>`;
+      }
+    }
+
+    searchInput.addEventListener("input", render);
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        modoAtivo = btn.getAttribute("data-modo");
+        render();
+      });
     });
-    iniciar();
+
+    resetClicksBtn.addEventListener("click", () => {
+      if (!confirm("Zerar todos os cliques salvos neste navegador?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+      mostrarToast("Cliques zerados!");
+    });
+
+    aplicarMarcaECupom();
+    carregarProdutos();
   </script>
 </body>
 </html>
